@@ -1,10 +1,14 @@
 # AGENTS.md — objective-oriented-planning
 
-Monorepo for an objective-oriented planning system. Source of truth: `docs/PLAN.md` (product context in `docs/INITIAL_IDEA.md`). Do not diverge from `docs/PLAN.md` without updating it first.
+Monorepo for an objective-oriented planning system. Product decisions and phase
+scope live in `docs/PLAN.md`; the as-built architecture lives in
+`docs/architecture.md`; phase execution status lives in each
+`docs/phase-<n>/_brief.md`. The documentation index is `docs/README.md`. Update
+the authoritative document rather than duplicating its status or rules here.
 
 ## Stack & Layout
 
-- **Stack:** Angular 22 (Nx, Vitest, Playwright), Python 3.11 FastAPI-style API, Bicep IaC, cost-control shell scripts.
+- **Stack:** Angular 22 (Nx, Vitest, Playwright), .NET 10 Azure Functions BFF and domain/data projects, Python 3.11 skeleton API, Bicep IaC, cost-control shell scripts. See `docs/architecture.md` for the as-built layout.
 - **Azure:** Cosmos DB serverless, Container Apps (scale-to-zero), App Configuration (free), ACR Basic, Key Vault Standard, Log Analytics.
 - **Paths:** `apps/` (Angular), `backends/`, `bffs/`, `libs/` (shared), `api/` (Python), `infra/` (Bicep), `scripts/` (deploy/teardown), `docs/`, `.github/workflows/`.
 
@@ -17,7 +21,9 @@ Monorepo for an objective-oriented planning system. Source of truth: `docs/PLAN.
 
 ## Active Phase Workflow
 
-**Current Phase:** Next phase in `docs/PLAN.md` without a completed `docs/phase-<n>/_brief.md`. Never modify `docs/PLAN.md` to track task status.
+**Current Phase:** The first phase in the `docs/PLAN.md` roadmap without a
+completed `docs/phase-<n>/_brief.md`. The brief is the execution checklist and
+status source; never modify `docs/PLAN.md` to track task status.
 
 1. **Initialize Checklist:** Before starting a phase, create `docs/phase-<n>/_brief.md` (if missing) containing a `- [ ]` checklist of all elements to be completed for that phase.
 2. **Scope Lock:** Only implement tasks listed in `docs/phase-<n>/_brief.md` for the active phase. Do not scaffold or refactor future phases.

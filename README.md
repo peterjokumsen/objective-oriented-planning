@@ -4,10 +4,10 @@ Declare one objective; AI decomposes it into a weighted tree you and your helper
 actually keep moving. Recurring work is a **bounded block**, not an open-ended
 habit.
 
-> **Status:** Phase 1 — Foundation. **Complete** (merged in #2). The brief and
-> per-step notes live in [`docs/phase-1/`](docs/phase-1/_brief.md); `infra/`,
-> `api/` and `scripts/` exist and have been deployed, torn down and redeployed
-> live. Phase 2 (data + core API) has not started.
+> Product decisions and the current/upcoming phase roadmap are maintained in
+> [`docs/PLAN.md`](docs/PLAN.md). The as-built architecture is documented in
+> [`docs/architecture.md`](docs/architecture.md); phase status is recorded in
+> the corresponding brief under `docs/phase-<n>/`.
 
 ## What it is
 
@@ -34,33 +34,14 @@ cards. Nothing is ever applied automatically.
 
 ## Documentation
 
-| File                                           | What it is                                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`docs/PLAN.md`](docs/PLAN.md)                 | **Source of truth.** Architecture, domain rules, decisions, phase table, verification list |
-| [`docs/INITIAL_IDEA.md`](docs/INITIAL_IDEA.md) | The original brief the plan derives from — product context, not specification              |
-| [`AGENTS.md`](AGENTS.md)                       | How work happens in this repo: workflow, phase contract, invariants, formatting            |
+See the [documentation index](docs/README.md) for authoritative locations and
+owners.
 
 Later ideas about where the project should go live in
 `~/repos/think-tank/objective-oriented-planning/FUTURE.md`, not in the plan.
 
-## Build status
-
-Phases are **strictly sequential, one brief at a time** — no skipping ahead and
-no pre-implementation of later phases. Full table in `docs/PLAN.md` § Build
-phases.
-
-| #   | Phase                                                                 | State        |
-| --- | --------------------------------------------------------------------- | ------------ |
-| 1   | Foundation — Bicep, repo scaffold, teardown + nightly CI teardown     | **complete** |
-| 2   | Data + core API — Cosmos, domain types, pure rollup and block scoring | not started  |
-| 3   | Identity + invites                                                    | not started  |
-| 4   | Tree UI + permissions                                                 | not started  |
-| 5   | Coach agent                                                           | not started  |
-| 6   | Unattended coaching                                                   | not started  |
-| 7   | Observability + hardening                                             | not started  |
-
-Each phase begins with an agent-written brief under `docs/phase-<n>/`, is
-implemented by hand, and closes with a review gate.
+Phases are strictly sequential, one brief at a time. See `docs/PLAN.md` for
+phase scope and each phase brief for execution status.
 
 ## Working in this repo
 

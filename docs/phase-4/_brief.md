@@ -1,6 +1,6 @@
 # Phase 4 Brief — Documentation review / single source of truth
 
-> **Status: in progress.** Phase 3 (Data + core API) is complete and committed
+> **Status: complete.** Phase 3 (Data + core API) is complete and committed
 > (PR #8). Follow the active-phase workflow in `AGENTS.md`; this checklist is
 > the scope boundary and source of task status for Phase 4.
 
@@ -38,36 +38,36 @@ Complete tasks in order, one at a time. Run relevant checks after each change
 and mark each item `[x]` when it is complete.
 
 - [x] Align the phase workflow guidance in `PLAN.md` and this brief with
-  `AGENTS.md`.
-- [ ] **Inventory:** list every Markdown file under `docs/` and at the
-  repository root; assign each an authoritative location and owner in
-  `docs/README.md`.
-- [ ] **Move completed detail out of `PLAN.md`:** retain one-line summaries
-  with links in a “Completed” section; keep completed-phase detail in
-  `docs/phase-N/` and topic READMEs.
-- [ ] **Add topic README stubs:** create `apps/web/README.md`,
-  `bffs/api-bff/README.md`, `backends/domain/README.md`,
-  `backends/data/README.md`, `infra/README.md`, and `scripts/README.md`.
-  Each must state its scope, owner, how to run it, and links to authoritative
-  documentation without duplicating invariants.
-- [ ] **Reconcile `AGENTS.md`:** make its current-state guidance point to
-  `PLAN.md` and avoid duplicated status claims.
-- [ ] **Update `docs/architecture.md`:** record the occurrence split threshold
-  and other deferred architecture notes that need an authoritative home.
-- [ ] **Add the documentation check:** implement `scripts/check-docs.sh` for
-  current-phase consistency, Markdown link validity, and `jscpd` duplication
-  detection.
-- [ ] **Wire local and CI checks:** add the check to `.github/workflows/ci.yml`
-  and provide a matching `check:docs` package script.
-- [ ] **Configure `jscpd`:** add `.jscpd.json` with appropriate thresholds
-  (for example, minimum 50 tokens and maximum 5% duplication), scoped to
-  `docs/`, top-level READMEs, and `AGENTS.md`.
-- [ ] **Verify the documentation checks:** `./scripts/check-docs.sh` passes;
-  `pnpm check:docs` matches CI; `PLAN.md` separates completed work into linked
-  summaries; and `docs/README.md` indexes every Markdown file under `docs/`.
-- [ ] **Pass the demo gate:** show the completed-work section in `PLAN.md`,
-  the `docs/README.md` index, a passing check run, and a deliberately duplicated
-  paragraph that the check rejects.
+      `AGENTS.md`.
+- [x] **Inventory:** list every Markdown file under `docs/` and at the
+      repository root; assign each an authoritative location and owner in
+      `docs/README.md`.
+- [x] **Move completed detail out of `PLAN.md`:** retain one-line summaries
+      with links in a “Completed” section; keep completed-phase detail in
+      `docs/phase-N/` and topic READMEs.
+- [x] **Add topic README stubs:** create `apps/web/README.md`,
+      `bffs/api-bff/README.md`, `backends/domain/README.md`,
+      `backends/data/README.md`, `infra/README.md`, and `scripts/README.md`.
+      Each must state its scope, owner, how to run it, and links to authoritative
+      documentation without duplicating invariants.
+- [x] **Reconcile `AGENTS.md`:** make its current-state guidance point to
+      `PLAN.md` and avoid duplicated status claims.
+- [x] **Update `docs/architecture.md`:** record the occurrence split threshold
+      and other deferred architecture notes that need an authoritative home.
+- [x] **Add the documentation check:** implement `scripts/check-docs.sh` for
+      current-phase consistency, Markdown link validity, and `jscpd` duplication
+      detection.
+- [x] **Wire local and CI checks:** add the check to `.github/workflows/ci.yml`
+      and provide a matching `check:docs` package script.
+- [x] **Configure `jscpd`:** add `.jscpd.json` with appropriate thresholds
+      (for example, minimum 50 tokens and maximum 5% duplication), scoped to
+      `docs/`, top-level READMEs, and `AGENTS.md`.
+- [x] **Verify the documentation checks:** `./scripts/check-docs.sh` passes;
+      `pnpm check:docs` matches CI; `PLAN.md` separates completed work into linked
+      summaries; and `docs/README.md` indexes every Markdown file under `docs/`.
+- [x] **Pass the demo gate:** show the completed-work section in `PLAN.md`,
+      the `docs/README.md` index, a passing check run, and a deliberately duplicated
+      paragraph that the check rejects.
 
 ## 5. File outline (stubs, not implementations)
 

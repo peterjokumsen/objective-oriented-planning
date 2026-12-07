@@ -2,10 +2,14 @@
 
 ## Scope
 
-Domain types, rollup and block scoring pure functions.
+Domain types, rollup and block scoring pure functions. The product rules are
+authoritative in [`docs/PLAN.md`](../../docs/PLAN.md); the project layout is
+described in [`docs/architecture.md`](../../docs/architecture.md).
 
-## How to use
+**Owner:** Domain maintainers.
+
+## Run and test
 
 ```bash
-dotnet test backends/domain.Tests
+dotnet test backends/domain.Tests/Oop.Domain.Tests.csproj
 ```

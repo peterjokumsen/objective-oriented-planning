@@ -2,9 +2,14 @@
 
 ## Scope
 
-Bicep modules and deployment scripts.
+Bicep modules for Azure infrastructure. Resource topology and deferred
+architecture decisions are authoritative in
+[`docs/architecture.md`](../docs/architecture.md); product constraints are in
+[`docs/PLAN.md`](../docs/PLAN.md).
 
-## How to use
+**Owner:** Platform maintainers.
+
+## Validate
 
 ```bash
 ./scripts/validate-bicep.sh
