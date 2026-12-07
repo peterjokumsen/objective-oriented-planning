@@ -124,17 +124,19 @@ jobs:
           # and this must not eat into the job's timeout budget. Do not raise it
           # towards the ~20 min default without raising timeout-minutes too.
           VAULT_PURGE_WAIT_MINUTES: '5'
+          PURGE_VAULT: ${{ inputs.purge_vault }}
+          DELETE_SHARED: ${{ inputs.delete_shared }}
         run: |
           set -euo pipefail
           flags=()
-          if [[ "${{ inputs.purge_vault }}" == "true" ]]; then
+          if [[ "$PURGE_VAULT" == "true" ]]; then
             flags+=(--purge-vault)
           fi
           # The shared RG (ACR + App Configuration) survives teardown by default:
           # it is subscription-scoped and expensive to recreate. Delete it only
           # when a manual run asks for it, or when SHARED_LOCK is not "true".
           # Inputs are empty strings on the schedule trigger, not "false".
-          if [[ "${{ inputs.delete_shared }}" == "true" ]]; then
+          if [[ "$DELETE_SHARED" == "true" ]]; then
             flags+=(--shared)
           elif [[ "${{ vars.SHARED_LOCK }}" != "true" ]]; then
             flags+=(--shared)
