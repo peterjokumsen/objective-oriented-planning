@@ -1,8 +1,8 @@
 # Phase 4 Brief — Documentation review / single source of truth
 
-> **Status: not started.** Phase 3 (Data + core API) is complete and committed
-> (PR #8). This brief follows the contract in `AGENTS.md` § Build mode: human
-> builds by hand; agent sanity-checks before the next brief.
+> **Status: in progress.** Phase 3 (Data + core API) is complete and committed
+> (PR #8). Follow the active-phase workflow in `AGENTS.md`; this checklist is
+> the scope boundary and source of task status for Phase 4.
 
 ## 1. Goal
 
@@ -29,59 +29,67 @@ Nothing user-facing ships; the deliverable is documentation hygiene + tooling.
 ## 3. Prerequisites
 
 - Phases 1–3 committed (true).
-- `jscpd` available as a dev dependency.
+- Node package tooling available to add `jscpd` and a local documentation-check
+  command.
 
-## 4. Ordered steps
+## 4. Execution checklist
 
-1. **Inventory** — list every `.md` under `docs/` and top-level; assign each a
-   single owner/authoritative location; record in `docs/README.md`.
-2. **Move completed detail out of PLAN.md** — keep one-line summaries + links in
-   a "Completed" footnote section at the bottom of PLAN.md; detail stays in
-   `docs/phase-N/` and topic READMEs.
-3. **Topic README stubs** — create `apps/web/README.md`, `bffs/api-bff/README.md`,
-   `backends/*/README.md`, `infra/README.md`, `scripts/README.md` with scope,
-   owner, how-to-run, and links to the authoritative docs. No duplicated
-   invariants.
-4. **Reconcile AGENTS.md** — "Current state" points at PLAN.md; no duplicated
-   status claims.
-5. **Update `docs/architecture.md`** — record occurrence split threshold and any
-   other deferred notes so it is current.
-6. **CI check** — add `scripts/check-docs.sh` (current-phase consistency, link
-   validity, jscpd duplication) and wire into `.github/workflows/ci.yml`; add
-   `npm run check:docs` (or `pnpm`) script for local parity.
-7. **jscpd config** — `.jscpd.json` with sensible thresholds (e.g., min 50 tokens,
-   5% max duplication) scoped to `docs/` + top-level READMEs/AGENTS.md.
+Complete tasks in order, one at a time. Run relevant checks after each change
+and mark each item `[x]` when it is complete.
+
+- [x] Align the phase workflow guidance in `PLAN.md` and this brief with
+  `AGENTS.md`.
+- [ ] **Inventory:** list every Markdown file under `docs/` and at the
+  repository root; assign each an authoritative location and owner in
+  `docs/README.md`.
+- [ ] **Move completed detail out of `PLAN.md`:** retain one-line summaries
+  with links in a “Completed” section; keep completed-phase detail in
+  `docs/phase-N/` and topic READMEs.
+- [ ] **Add topic README stubs:** create `apps/web/README.md`,
+  `bffs/api-bff/README.md`, `backends/domain/README.md`,
+  `backends/data/README.md`, `infra/README.md`, and `scripts/README.md`.
+  Each must state its scope, owner, how to run it, and links to authoritative
+  documentation without duplicating invariants.
+- [ ] **Reconcile `AGENTS.md`:** make its current-state guidance point to
+  `PLAN.md` and avoid duplicated status claims.
+- [ ] **Update `docs/architecture.md`:** record the occurrence split threshold
+  and other deferred architecture notes that need an authoritative home.
+- [ ] **Add the documentation check:** implement `scripts/check-docs.sh` for
+  current-phase consistency, Markdown link validity, and `jscpd` duplication
+  detection.
+- [ ] **Wire local and CI checks:** add the check to `.github/workflows/ci.yml`
+  and provide a matching `check:docs` package script.
+- [ ] **Configure `jscpd`:** add `.jscpd.json` with appropriate thresholds
+  (for example, minimum 50 tokens and maximum 5% duplication), scoped to
+  `docs/`, top-level READMEs, and `AGENTS.md`.
+- [ ] **Verify the documentation checks:** `./scripts/check-docs.sh` passes;
+  `pnpm check:docs` matches CI; `PLAN.md` separates completed work into linked
+  summaries; and `docs/README.md` indexes every Markdown file under `docs/`.
+- [ ] **Pass the demo gate:** show the completed-work section in `PLAN.md`,
+  the `docs/README.md` index, a passing check run, and a deliberately duplicated
+  paragraph that the check rejects.
 
 ## 5. File outline (stubs, not implementations)
 
+- `PLAN.md`, `AGENTS.md`, `docs/architecture.md`
 - `docs/README.md` — index
-- `docs/phase-4/_brief.md` (this file) + `step-x.md`
 - `apps/web/README.md`, `bffs/api-bff/README.md`, `backends/domain/README.md`,
   `backends/data/README.md`, `infra/README.md`, `scripts/README.md`
 - `scripts/check-docs.sh`
+- `.github/workflows/ci.yml`
 - `.jscpd.json`
 - `package.json` — add `jscpd` devDependency + `check:docs` script
 
 ## 6. Manual verification
 
-- `./scripts/check-docs.sh` passes locally.
-- `pnpm check:docs` matches CI.
-- PLAN.md top contains only current + upcoming phases; completed work is linked,
-  not inlined.
-- `docs/README.md` lists every `.md` under `docs/`.
+Use the verification and demo-gate checklist items above as the acceptance
+criteria. Run each relevant check after its corresponding change; do not defer
+all verification until the end.
 
 ## 7. Demo gate
 
-Show: PLAN.md with a short "Completed" footnote section; `docs/README.md` index;
-a passing `check-docs.sh` run; and a deliberately duplicated paragraph that the
-check rejects.
+Before closing Phase 4, show the completed-work section in `PLAN.md`, the
+`docs/README.md` index, a passing `check-docs.sh` run, and a deliberately
+duplicated paragraph that the check rejects.
 
-## Step details
-
-1. **Inventory** — list every `.md` under `docs/` and top-level; assign each a single owner/authoritative location; record in `docs/README.md`. Verify with `./scripts/check-docs.sh`.
-2. **Move completed detail out of PLAN.md** — keep one-line summaries + links in a "Completed" footnote section at the bottom of `PLAN.md`; detail stays in `docs/phase-N/` and topic READMEs. Verify no duplicated invariants via jscpd.
-3. **Topic README stubs** — create `apps/web/README.md`, `bffs/api-bff/README.md`, `backends/domain/README.md`, `backends/data/README.md`, `infra/README.md`, `scripts/README.md` with scope, owner, how-to-run, links. No duplicated invariants.
-4. **Reconcile AGENTS.md** — "Current state" points at PLAN.md; no duplicated status claims.
-5. **Update `docs/architecture.md`** — record occurrence split threshold and any other deferred notes so it is current.
-6. **CI check** — add `scripts/check-docs.sh` (current-phase consistency, link validity, jscpd duplication) and wire into `.github/workflows/ci.yml`; add `pnpm check:docs` script for local parity.
-7. **jscpd config** — `.jscpd.json` with sensible thresholds (e.g., min 50 tokens, 5% max duplication) scoped to `docs/` + top-level READMEs/AGENTS.md.
+The checklist above is the complete Phase 4 task list and scope boundary.

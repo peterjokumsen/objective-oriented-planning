@@ -8,23 +8,6 @@ clarifies vague objectives, proposes a breakdown with weights, and coaches
 stalled work. Every objective is SMART, so recurring work is a _bounded block_
 that resolves to successful / partial / missed and can be renewed.
 
-> **Status:** `migrated` — this is now the **working copy**. The think-tank copy
-> at `~/repos/think-tank/objective-oriented-planning/PLAN.md` is a frozen record
-> of what was decided before any code was written; this file is what the build
-> actually follows and may be edited as the plan is realised.
-> **Build repo:** `~/repos/objective-oriented-planning`
-> (github.com/peterjokumsen/objective-oriented-planning).
->
-> **Stack (updated Phase 2):** Nx monorepo (pnpm) with Angular PWA frontend,
-> C# Azure Functions (isolated, .NET 10) as BFF using REPR, C# backend domain/data
-> libs, OpenAPI-generated TS client. Replaces the earlier FastAPI/Python assumption.
-> Phases renumbered: new Phase 2 = Architecture/Frameworks/UI skeleton; former
-> Phases 2-7 shifted to 3-8.
->
-> New ideas about where the project should go do **not** belong here — they go
-> in `~/repos/think-tank/objective-oriented-planning/FUTURE.md`. A change to
-> scope, architecture, phase order or domain rules _is_ a change to this file.
-
 ---
 
 ## Decisions
@@ -634,57 +617,36 @@ provides it, chosen so the messaging stack stays closed.
 
 ---
 
-## Repo layout (`~/repos/objective-oriented-planning`)
-
-```plaintext
-objective-oriented-planning/
-  infra/        Bicep modules: rg, appconfig (shared), acr (shared),
-                cosmos, keyvault, containerapps, monitor
-  api/          FastAPI: objectives, tree, rollup, participants, invites,
-                occurrences, notes, proposals, visibility, coach/
-  web/          Frontend (Vite + React): tree, objective detail, owner inbox,
-                participant management, renewal, observer view
-  scripts/      deploy.sh, teardown.sh, common.sh, seed
-  docs/         architecture.md, KQL queries, CI_TEARDOWN.md
-```
-
-Copy `teardown.sh`, `common.sh`, `deploy.sh`, and `deploy-shared.sh` from
-`~/repos/memorywell/scripts/` rather than designing cost control from scratch,
-and review them against the current versions before copying — they were written
-for memorywell's Phase 1.
-
----
-
 ## Build phases
 
-Phase-based, **strictly sequential, one brief at a time, no skipping ahead and
-no pre-implementation of later phases.** Build mode is **learning-first**: the
-human implements by hand; the agent's output is the brief, not the
-implementation.
+Phases are **strictly sequential**: work on one active phase at a time, without
+skipping ahead or pre-implementing later phases. `AGENTS.md` defines the
+operational workflow; this plan records product context, phase order, and scope,
+not task status.
 
-**Phase execution contract (applies to every phase):**
+For each phase, the active brief at `docs/phase-<n>/_brief.md` is the execution
+checklist and scope boundary. The active phase is the next phase in this plan
+whose brief is not complete. Before work starts, its brief must list every
+phase task as a checkbox. Complete tasks one at a time, run relevant checks
+after changes, and mark checklist items complete as they are finished. At the
+phase gate, stop once the brief is complete and the required pre-PR checks pass;
+do not advance automatically. See `AGENTS.md` for the full workflow and
+verification requirements.
 
-1. Agent writes a phase brief: goal, concepts, prerequisites, instructional
-   steps in order, file outline (paths + stubs, not implementations), manual
-   verification checks, and what to demo before proceeding.
-2. Human builds it by hand following the brief (agent answers questions and
-   unblocks, but does not take over).
-3. Brief closes with a review gate: what to show or paste back so the agent can
-   sanity-check before the next brief is issued.
+| #   | Phase                                         | Contents                                                                                                                                                                                                                                                                                       |
+| --- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Foundation                                    | Bicep: resource group, shared RG, ACR, App Configuration, Key Vault, Log Analytics; skeleton API on Container Apps (min replicas 0, revisions day one); repo scaffold **with `pre-commit` + `.editorconfig` in the first commit**; `teardown.sh` + nightly CI teardown workflow with pre-check |
+| 2   | Architecture/Frameworks/UI skeleton           | Nx monorepo (pnpm), Angular PWA, Python 3.11 FastAPI-style API, OpenAPI-generated TypeScript client                                                                                                                                                                                            |
+| 3   | Data + core API                               | Cosmos DB serverless (single container, `planId` partition key), domain types including `timezone` / tier / grant / `isPublic` fields, weighted rollup and block scoring as **pure, unit-tested functions**, `_etag`-checked write path                                                        |
+| 4   | Documentation review / single source of truth | Reconcile AGENTS.md, PLAN.md, phase briefs, architecture.md; establish doc ownership + staleness rules; move completed-phase detail out of PLAN.md into phase/topic docs                                                                                                                       |
+| 5   | Identity + invites                            | Magic-link claim, Easy Auth owner sign-in, participants, helper subtree assignment, observer grants / denyLists / tiers, per-plan invites                                                                                                                                                      |
+| 6   | Tree UI + permissions                         | Tree view, status edits, subtree enforcement server-side, owner proposal inbox, participant management, observer preview; **notes entity and the UI that renders them**                                                                                                                        |
+| 7   | Coach agent                                   | Clarify → staged decompose with weight proposals → on-demand coaching cards; SMART soft checks; **stale-approval presented as a review step**; config via `config.py` + App Configuration                                                                                                      |
+| 8   | Unattended coaching                           | Daily Container Apps Job sweeping stalled and blocked leaves; repeatable coaching (damped, opt-in); decide here whether App Configuration should drive thresholds                                                                                                                              |
+| 9   | Observability + hardening                     | OpenTelemetry end-to-end, KQL workbook, alerting on job failures, teardown verification hardening                                                                                                                                                                                              |
 
-| #   | Phase                     | Contents                                                                                                                                                                                                                                                                                       |
-| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Foundation                | Bicep: resource group, shared RG, ACR, App Configuration, Key Vault, Log Analytics; skeleton API on Container Apps (min replicas 0, revisions day one); repo scaffold **with `pre-commit` + `.editorconfig` in the first commit**; `teardown.sh` + nightly CI teardown workflow with pre-check |
-| 2   | Architecture/Frameworks/UI skeleton | Nx monorepo (pnpm), Angular PWA, C# Azure Functions (isolated, .NET 10) BFF via REPR, C# domain/data libs, OpenAPI-generated TS client |
-| 3   | Data + core API           | Cosmos DB serverless (single container, `planId` partition key), domain types including `timezone` / tier / grant / `isPublic` fields, weighted rollup and block scoring as **pure, unit-tested functions**, `_etag`-checked write path                                                        |
-| 4   | Documentation review / single source of truth | Reconcile AGENTS.md, PLAN.md, phase briefs, architecture.md; establish doc ownership + staleness rules; move completed-phase detail out of PLAN.md into phase/topic docs |
-| 5   | Identity + invites        | Magic-link claim, Easy Auth owner sign-in, participants, helper subtree assignment, observer grants / denyLists / tiers, per-plan invites                                                                                                                                                      |
-| 6   | Tree UI + permissions     | Tree view, status edits, subtree enforcement server-side, owner proposal inbox, participant management, observer preview; **notes entity and the UI that renders them**                                                                                                                        |
-| 7   | Coach agent               | Clarify → staged decompose with weight proposals → on-demand coaching cards; SMART soft checks; **stale-approval presented as a review step**; config via `config.py` + App Configuration                                                                                                      |
-| 8   | Unattended coaching       | Daily Container Apps Job sweeping stalled and blocked leaves; repeatable coaching (damped, opt-in); decide here whether App Configuration should drive thresholds                                                                                                                              |
-| 9   | Observability + hardening | OpenTelemetry end-to-end, KQL workbook, alerting on job failures, teardown verification hardening                                                                                                                                                                                              |
-
-**Build starts at Phase 1**, full plan, sequential.
+The phase table defines the sequence and scope; current phase status is derived
+from the phase briefs and is not tracked here.
 
 ---
 
