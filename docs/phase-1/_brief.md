@@ -14,7 +14,7 @@
 
 Stand up the cheapest viable Azure foundation and prove it can be destroyed and
 rebuilt on demand. Nothing user-facing ships; the deliverable is infrastructure
-that Phase 2 can write a Cosmos container into.
+that Phase 3 can write a Cosmos container into.
 
 Concretely:
 
@@ -32,18 +32,19 @@ Concretely:
 
 ### Deliberately not in this phase
 
-Cosmos, the domain model, the tree UI, identity and invites, the coach.
-Postgres/Redis/Service Bus/Event Grid/Functions stay closed — see
+Cosmos and the domain model, the tree UI, identity and invites, the coach.
+Postgres/Redis/Service Bus/Event Grid and additional Functions workloads stay
+closed — see
 `docs/PLAN.md` § Deliberately absent.
 
-`web/` is **not** in this phase. `docs/PLAN.md` § Theming previously said
-theming lands in Phase 1; that has been corrected to Phase 4, with the
-CSS-custom-properties decision recorded there.
+`web/` is **not** in this phase. Plan aesthetics and display-mode handling land
+with the tree UI in Phase 6. The CSS-custom-properties decision is recorded in
+`docs/PLAN.md` under _Theming_.
 
 App Configuration is **provisioned but not consumed**. No role grant for the
 container app identity and no `configProviders` block on the app this phase —
-Phase 5 reads keys through them. Provisioning the store now is what makes the
-shared group worth having; wiring it is Phase 5's work.
+Phase 7 reads keys through them. Provisioning the store now is what makes the
+shared group worth having; wiring it is Phase 7's work.
 
 ## 2. Concepts practised
 

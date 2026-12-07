@@ -1,21 +1,20 @@
 # Phase 3 Brief — Data + core API
 
-> **Status: not started.** Phase 2 (Architecture, frameworks & UI skeleton) is
-> complete and committed (PR #7). This brief follows the contract in
-> `AGENTS.md` § Build mode: human builds by hand; agent sanity-checks before
-> the next brief.
+> **Status: complete and committed (PR #8).** The checklist below is the
+> execution record for Phase 3. Phase 4 was documentation review; current
+> execution status is derived from the phase briefs.
 
 ## 1. Goal
 
-Add the data layer and the core API surface that Phases 4+ build on:
+Add the data layer and the core API surface that later phases build on:
 
 - **Cosmos DB serverless**, single container partitioned by `planId`.
 - **Domain types** including `timezone`, tier, grant, `isPublic` fields.
 - **Weighted rollup** and **block scoring** as pure, unit-tested functions.
 - **`_etag`-checked write path** (optimistic concurrency → `409`).
 
-Nothing user-facing ships; the deliverable is a data model and pure functions
-that Phase 4 (Identity + invites) and Phase 5 (Tree UI) consume.
+Nothing user-facing ships; the deliverable is a data model, persistence layer,
+and pure functions for subsequent identity and UI work.
 
 ## 2. Concepts practised
 
@@ -27,7 +26,7 @@ that Phase 4 (Identity + invites) and Phase 5 (Tree UI) consume.
 
 - Phase 1 infra deployed (or redeployable) and teardown working.
 - Phase 2 Nx monorepo in place (`apps/`, `libs/`, `bffs/`, `backends/`).
-- `pytest` runnable from `api/` (or the new backend test project).
+- The Phase 2 Nx/.NET solution layout and tests are available.
 
 ## 4. Ordered steps
 

@@ -1,0 +1,9 @@
+{
+  "threshold": 5,
+  "minLines": 5,
+  "minTokens": 50,
+  "format": ["markdown"],
+  "reporters": ["console"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/bin/**", "**/obj/**"],
+  "path": ["docs", "README.md", "AGENTS.md"]
+}

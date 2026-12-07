@@ -8,23 +8,6 @@ clarifies vague objectives, proposes a breakdown with weights, and coaches
 stalled work. Every objective is SMART, so recurring work is a _bounded block_
 that resolves to successful / partial / missed and can be renewed.
 
-> **Status:** `migrated` — this is now the **working copy**. The think-tank copy
-> at `~/repos/think-tank/objective-oriented-planning/PLAN.md` is a frozen record
-> of what was decided before any code was written; this file is what the build
-> actually follows and may be edited as the plan is realised.
-> **Build repo:** `~/repos/objective-oriented-planning`
-> (github.com/peterjokumsen/objective-oriented-planning).
->
-> **Stack (updated Phase 2):** Nx monorepo (pnpm) with Angular PWA frontend,
-> C# Azure Functions (isolated, .NET 10) as BFF using REPR, C# backend domain/data
-> libs, OpenAPI-generated TS client. Replaces the earlier FastAPI/Python assumption.
-> Phases renumbered: new Phase 2 = Architecture/Frameworks/UI skeleton; former
-> Phases 2-7 shifted to 3-8.
->
-> New ideas about where the project should go do **not** belong here — they go
-> in `~/repos/think-tank/objective-oriented-planning/FUTURE.md`. A change to
-> scope, architecture, phase order or domain rules _is_ a change to this file.
-
 ---
 
 ## Decisions
@@ -51,9 +34,9 @@ that resolves to successful / partial / missed and can be renewed.
 | Rollup caching                | Short-TTL cache on reads only. Any write response recomputes from Cosmos; never serve a cached percent after a write                                                                                                  |
 | Occurrence storage            | Occurrences live in the single `planId`-partitioned container, filtered client-side by `objectiveId`. Documented split threshold below                                                                                |
 | AI scope                      | One coaching agent: clarify → decompose (staged proposals) → coach (dismissible cards)                                                                                                                                |
-| AI trigger                    | On-demand only; unattended scheduled coaching **deferred** to Phase 6                                                                                                                                                 |
+| AI trigger                    | On-demand only; unattended scheduled coaching **deferred** to Phase 8                                                                                                                                                 |
 | Deployment                    | Cheapest viable Azure subset: Cosmos serverless, Container Apps scale-to-zero, Key Vault, ACR, App Configuration                                                                                                      |
-| Not included initially        | Postgres, Redis, Service Bus, Event Grid, Functions — added only when a phase needs them                                                                                                                              |
+| Not included initially        | No Postgres, Redis, Service Bus, Event Grid, or additional Azure Functions workload; scheduled coaching uses a Container Apps Job in Phase 8                                                                          |
 | Shared resources              | ACR + App Configuration live in `rg-oop-shared`, not per-environment                                                                                                                                                  |
 | Config                        | `config.py` with typed defaults, env-overridable; App Configuration keys namespaced `dev.*` / `prod.*`                                                                                                                |
 | Auth                          | Owner = real account (Microsoft). Helpers = magic-link invite, optional self-service account upgrade that links the same participant                                                                                  |
@@ -62,7 +45,7 @@ that resolves to successful / partial / missed and can be renewed.
 | Observer names                | Helper names are **hidden at `progress`**, visible at `full`                                                                                                                                                          |
 | Observer coach cards          | Hidden at `progress`, visible at `full`                                                                                                                                                                               |
 | Observer no-grant             | A deliberate selection, not an oversight: **"no restrictions" shows the whole plan** at the observer's tier. Distinct from granting the root, which shows the root alone                                              |
-| Notes                         | First-class `note` entity on an objective. **Phase 4 deliverable**, alongside the UI that renders them                                                                                                                |
+| Notes                         | First-class `note` entity on an objective, delivered with the tree UI                                                                                                                                                 |
 | Item visibility               | Notes, detail text and clarifying answers each carry a **public / private** flag, set by their author. This is a decision made _at write time_, independent of who reads it later                                     |
 | Private items                 | Private means **hidden from `progress` observers, visible at `full`**. The tier remains load-bearing — it decides what private even means                                                                             |
 | Visibility authorship         | The author sets the flag on their own items; the owner may override any item's flag. Nobody else may re-classify another's writing                                                                                    |
@@ -108,15 +91,17 @@ it; nothing is provisioned "for later".
   - `occurrence`: one row per completed repeat — `occurredAt`, `helperId`,
     `objectiveId` (filter key, see below)
   - `note`: free-text note attached to an objective, authored by a helper or
-    owner, carrying an **`isPublic`** flag. **Phase 4** — see _App experience_
-    and the phase table
+    owner, carrying an **`isPublic`** flag. Delivered with the tree UI — see
+    _App experience_ and the phase table
   - `proposal`: staged AI decomposition / upward edits awaiting owner approval
   - `coachCard`: dismissible suggestion attached to an objective
   - Vector/policy tuning is **not** provisioned up front. If the coach ever
     needs semantic recall over past objectives, an indexing policy change is
     one Bicep edit at that point.
-- No Postgres and no Redis in the initial cut. Rollup and block scoring are pure
-  functions over a plan's objectives.
+- No Postgres, Redis, Service Bus, Event Grid, or additional Azure Functions
+  workloads in the initial cut. The API BFF uses Azure Functions; scheduled
+  coaching is planned as a Container Apps Job in Phase 8. Rollup and block
+  scoring are pure functions over a plan's objectives.
 
 #### Occurrence partitioning and the split threshold
 
@@ -137,6 +122,9 @@ revisit it if the app is ever used for more than a handful of concurrent plans.
 
 ### App
 
+This is the planned app composition. The current scaffold/as-built differences
+are recorded in [`architecture.md`](architecture.md).
+
 - **Azure Container Apps**: FastAPI backend + static frontend, `minReplicas: 0`
   so nothing runs between study sessions. Revision management from day one.
 - **Azure Container Registry** + **ACR Tasks**: image build and push.
@@ -156,11 +144,11 @@ revisit it if the app is ever used for more than a handful of concurrent plans.
 
 ### Deliberately absent
 
-Postgres/pgvector, Managed Redis, Service Bus, Event Grid, and Functions are
-all excluded until a phase requires them. The single planned addition is the
-Phase 6 scheduled coach sweep, and even that uses the smallest thing available
-(Azure Container Apps Job on a daily schedule) rather than opening the messaging
-stack.
+Postgres/pgvector, Managed Redis, Service Bus, Event Grid, and additional Azure
+Functions workloads are excluded until a phase requires them. The API BFF does
+use Azure Functions. The single planned addition is the Phase 8 scheduled coach
+sweep, and even that uses the smallest thing available (Azure Container Apps
+Job on a daily schedule) rather than opening the messaging stack.
 
 ---
 
@@ -182,7 +170,7 @@ Every objective row carries `createdAt`, `updatedAt`, and Cosmos `_etag`.
   the app, including the progress updates two helpers might make to the same
   leaf.
 
-This is cheap in Phase 2 and expensive to retrofit: retrofitting etags after
+This is cheap in Phase 3 and expensive to retrofit: retrofitting etags after
 real concurrent use has produced lost updates means reconciling data.
 
 ### Stale writes are presented, not rejected
@@ -207,10 +195,11 @@ and lets the owner decide:
 
 The rule is general: `409` protects data, but any flow where the user has
 already made a considered decision gets **surfaced as a review step**, never as
-an error. Approving a proposal is the first such flow; Phase 5 may find others.
+an error. Approving a proposal is the first such flow; Phase 7 may find others.
 
-Phase 2 builds the mechanism (`409` + a diff endpoint); Phase 5 builds the
-presentation. Recording it here so Phase 5 does not discover it as a dead end.
+Phase 3 establishes the `_etag` conflict (`409`); Phase 7 builds the diff and
+review presentation. Recording it here so Phase 7 does not discover it as a
+dead end.
 
 ### Weight lives on the relationship
 
@@ -407,8 +396,8 @@ have chosen to expose them.
 
 This is simpler than an allowlist per field: authored content is governed by one
 rule (`isPublic`), and only two unauthorshipable fields need naming explicitly.
-Phase 4 still uses **one serializer taking a visibility filter**, not two code
-paths — but the filter has two inputs, not a growing table.
+Observer reads use **one serializer taking a visibility filter**, not two code
+paths — the filter has two inputs, not a growing table.
 
 #### Item visibility flags
 
@@ -588,8 +577,8 @@ not. A recurring "you haven't walked yet" prompt is explicitly **rejected** — 
 is the failure mode that gets these apps deleted. Coaching a `blocked` one-shot
 objective remains the primary job and is unchanged.
 
-**Unattended coaching is deferred.** In Phases 1-5 the coach runs on demand
-("coach me", status changes, expand requests). Phase 6 adds a daily scheduled
+**Unattended coaching is deferred.** In Phases 1-7 the coach runs on demand
+("coach me", status changes, expand requests). Phase 8 adds a daily scheduled
 sweep for stalled work using a Container Apps Job — the smallest thing that
 provides it, chosen so the messaging stack stays closed.
 
@@ -634,55 +623,39 @@ provides it, chosen so the messaging stack stays closed.
 
 ---
 
-## Repo layout (`~/repos/objective-oriented-planning`)
+## Build phases — current and upcoming
 
-```plaintext
-objective-oriented-planning/
-  infra/        Bicep modules: rg, appconfig (shared), acr (shared),
-                cosmos, keyvault, containerapps, monitor
-  api/          FastAPI: objectives, tree, rollup, participants, invites,
-                occurrences, notes, proposals, visibility, coach/
-  web/          Frontend (Vite + React): tree, objective detail, owner inbox,
-                participant management, renewal, observer view
-  scripts/      deploy.sh, teardown.sh, common.sh, seed
-  docs/         architecture.md, KQL queries, CI_TEARDOWN.md
-```
+Phases are **strictly sequential**: work on one active phase at a time, without
+skipping ahead or pre-implementing later phases. `AGENTS.md` defines the
+operational workflow; this plan records product context, phase order, and scope,
+not task status.
 
-Copy `teardown.sh`, `common.sh`, `deploy.sh`, and `deploy-shared.sh` from
-`~/repos/memorywell/scripts/` rather than designing cost control from scratch,
-and review them against the current versions before copying — they were written
-for memorywell's Phase 1.
+For each phase, the active brief at `docs/phase-<n>/_brief.md` is the execution
+checklist and scope boundary. The active phase is the next phase in this plan
+whose brief is not complete. Before work starts, its brief must list every
+phase task as a checkbox. Complete tasks one at a time, run relevant checks
+after changes, and mark checklist items complete as they are finished. At the
+phase gate, stop once the brief is complete and the required pre-PR checks pass;
+do not advance automatically. See `AGENTS.md` for the full workflow and
+verification requirements.
 
----
+| #   | Phase                                | Status / scope                                                                                                                                                                         |
+| --- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5   | **Current — Identity + invites**     | Magic-link claim, Easy Auth owner sign-in, participants, helper subtree assignment, observer grants / denyLists / tiers, per-plan invites.                                             |
+| 6   | Upcoming — Tree UI + permissions     | Tree view, status edits, subtree enforcement server-side, owner proposal inbox, participant management, observer preview, notes and their UI.                                          |
+| 7   | Upcoming — Coach agent               | Clarify → staged decompose with weight proposals → on-demand coaching cards; SMART soft checks; stale approval presented as a review step; config via `config.py` + App Configuration. |
+| 8   | Upcoming — Unattended coaching       | Daily Container Apps Job sweeping stalled and blocked leaves; repeatable coaching (damped, opt-in); decide whether App Configuration should drive thresholds.                          |
+| 9   | Upcoming — Observability + hardening | OpenTelemetry end-to-end, KQL workbook, alerting on job failures, teardown verification hardening.                                                                                     |
 
-## Build phases
+The roadmap lists only the current and upcoming phases. Execution status is
+derived from the phase briefs and is not tracked here.
 
-Phase-based, **strictly sequential, one brief at a time, no skipping ahead and
-no pre-implementation of later phases.** Build mode is **learning-first**: the
-human implements by hand; the agent's output is the brief, not the
-implementation.
+## Completed phases
 
-**Phase execution contract (applies to every phase):**
-
-1. Agent writes a phase brief: goal, concepts, prerequisites, instructional
-   steps in order, file outline (paths + stubs, not implementations), manual
-   verification checks, and what to demo before proceeding.
-2. Human builds it by hand following the brief (agent answers questions and
-   unblocks, but does not take over).
-3. Brief closes with a review gate: what to show or paste back so the agent can
-   sanity-check before the next brief is issued.
-
-| #   | Phase                     | Contents                                                                                                                                                                                                                                                                                       |
-| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Foundation                | Bicep: resource group, shared RG, ACR, App Configuration, Key Vault, Log Analytics; skeleton API on Container Apps (min replicas 0, revisions day one); repo scaffold **with `pre-commit` + `.editorconfig` in the first commit**; `teardown.sh` + nightly CI teardown workflow with pre-check |
-| 2   | Data + core API           | Cosmos DB serverless (single container, `planId` partition key), domain types including `timezone` / tier / grant / `isPublic` fields, weighted rollup and block scoring as **pure, unit-tested functions**, `_etag`-checked write path                                                        |
-| 3   | Identity + invites        | Magic-link claim, Easy Auth owner sign-in, participants, helper subtree assignment, observer grants / denyLists / tiers, per-plan invites                                                                                                                                                      |
-| 4   | Tree UI + permissions     | Tree view, status edits, subtree enforcement server-side, owner proposal inbox, participant management, observer preview; **notes entity and the UI that renders them**                                                                                                                        |
-| 5   | Coach agent               | Clarify → staged decompose with weight proposals → on-demand coaching cards; SMART soft checks; **stale-approval presented as a review step**; config via `config.py` + App Configuration                                                                                                      |
-| 6   | Unattended coaching       | Daily Container Apps Job sweeping stalled and blocked leaves; repeatable coaching (damped, opt-in); decide here whether App Configuration should drive thresholds                                                                                                                              |
-| 7   | Observability + hardening | OpenTelemetry end-to-end, KQL workbook, alerting on job failures, teardown verification hardening                                                                                                                                                                                              |
-
-**Build starts at Phase 1**, full plan, sequential.
+- **Phase 1 — Foundation** — [brief and step notes](phase-1/_brief.md).
+- **Phase 2 — Architecture/frameworks/UI skeleton** — [as-built architecture](architecture.md) and [topic READMEs](README.md#topic-readmes).
+- **Phase 3 — Data + core API** — [brief](phase-3/_brief.md), [domain](../backends/domain/README.md), and [data](../backends/data/README.md).
+- **Phase 4 — Documentation review / single source of truth** — [completion brief](phase-4/_brief.md).
 
 ---
 
@@ -852,13 +825,11 @@ the sum of its visible children. The numbers stay complete; only the labels are
 withheld — which is what makes redaction a privacy control rather than a way to
 make a plan look better than it is.
 
-### Why notes are a Phase 4 deliverable
+### Why notes land with the tree UI
 
-Notes are a first-class entity but land with the UI that renders them, not with
-the Phase 2 data model. The cost is that between Phases 3 and 4 the observer
-tier is stored and enforced but filters nothing observable, since notes are the
-only field it hides. That is acceptable in a sequential build where each phase
-demos its own slice.
+Notes are a first-class entity delivered with the UI that renders them, not with
+the core data model. Observer tiers and authored-item visibility are specified
+independently; see _Observer visibility — tier and denyList_.
 
 ### Why stale approvals are a review step
 
@@ -866,7 +837,7 @@ A `409` is correct for an ordinary edit and wrong for approving a proposal. The
 owner has already made a considered decision; showing them an error is a dead
 end with no meaningful retry. So any flow where a user has decided something
 surfaces the conflict as a review step, never as a failure. Approving a proposal
-is the first such flow; Phase 5 may find others.
+is the first such flow; Phase 7 may find others.
 
 ### Deliberately deferred — post-MVP
 
@@ -893,16 +864,8 @@ would have added a phase.
 ### Open question, deliberately undecided
 
 There is no default tier for an observer invited without one specified. That
-should be decided when Phase 3 builds participant management, where the choice
+should be decided when participant management is implemented, where the choice
 is concrete and visible — not here, where it would be a guess.
-
-### Phase 2 scope, if it needs splitting
-
-Phase 2 is trimmed back to domain types, the timezone / tier / grant fields, and
-the etag-aware write path. If it still proves too much for a single brief, the
-natural split is **domain types + fields** as 2a and **pure rollup/scoring
-functions + the etag-aware write path** as 2b. Either order works — unlike the
-notes split, there is no field here that is meaningless without the others.
 
 ### Theming
 
@@ -928,11 +891,11 @@ The distinction matters for observers: an observer sees the plan's colour and
 font, but keeps their own display mode. A `progress` observer who prefers dark
 still gets dark.
 
-Theming lands in **Phase 4**, with the first UI, and not in Phase 1. Theming
+Theming lands with the tree UI, and not in Phase 1. Theming
 applied after a UI exists means reworking every style declaration, which is the
 same retrofitting problem the `pre-commit` rule exists to avoid — so the point is
 that it is decided _before_ the tree UI is written, not that it is built before
-the UI exists. Phase 1 records the choice; Phase 4 implements it.
+the UI exists. Phase 1 records the choice; the tree UI implements it.
 
 **The choice: CSS custom properties, no component library.** Plan aesthetics are
 data on the plan (`colourTheme`, `fontFamily`), so they have to be resolved at

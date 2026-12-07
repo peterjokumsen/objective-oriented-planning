@@ -1,8 +1,9 @@
 # Architecture — as built
 
-The **source of truth** is [`PLAN.md`](PLAN.md). This file is the as-built view
-of Phase 1: what actually exists, which group holds what, and the one threshold
-that `PLAN.md` deliberately deferred to here.
+Product decisions and domain invariants are authoritative in
+[`PLAN.md`](PLAN.md). This is the as-built view of the foundation, application
+stack, and data layer through Phase 3, plus the infrastructure decisions
+deliberately deferred here. Phase status belongs to the individual phase briefs.
 
 ## Resource topology
 
@@ -42,7 +43,7 @@ The container app pulls with this identity — `registries[].identity`, not a
 registry admin password. The registry has `adminUserEnabled: false`.
 
 Deliberately **not** granted yet: App Configuration Reader on `appconfigoop`.
-Nothing reads the store until Phase 5, which adds both that grant and the
+Nothing reads the store until Phase 7, which adds both that grant and the
 container app's `configProviders` block.
 
 ## Occurrence partitioning and the split threshold
@@ -59,6 +60,20 @@ Recorded here so the decision is deliberate rather than discovered later:
 
 Revisit if the app is ever used for more than a handful of concurrent plans.
 
+## Deferred architecture decisions
+
+- **Additional data and messaging services:** no Postgres, Redis, Service Bus,
+  or Event Grid is provisioned. The current Cosmos container remains the source
+  of plan data; occurrence partitioning changes only if the threshold above is
+  crossed. See [`PLAN.md`](PLAN.md) for the domain rationale.
+- **Scheduled coaching:** on-demand coaching is the initial mode. The planned
+  daily sweep uses a scale-to-zero Container Apps Job in Phase 8; it does not
+  require a new Functions, queue, or event-bus workload. See
+  [`PLAN.md`](PLAN.md#the-ai-coach).
+- **App Configuration consumption:** the shared free-tier store is provisioned,
+  but the app does not read it until Phase 7 adds the identity grant and
+  hosting configuration integration.
+
 ## Conventions worth keeping
 
 - **Names derive from `BASE_NAME`.** `rg-oop-<env>`, `rg-oop-shared`, `acroop`,
@@ -70,7 +85,7 @@ Revisit if the app is ever used for more than a handful of concurrent plans.
   revision on each deploy. Re-pushing the floating `api:<env>` tag alone would
   change nothing, because Container Apps reacts to the image _string_.
 
-## Phase 2 — stack (as built / in progress)
+## Application stack (as built)
 
 ### Monorepo layout (Nx, pnpm)
 
@@ -86,7 +101,14 @@ Revisit if the app is ever used for more than a handful of concurrent plans.
 
 ### BFF
 
-- Azure Functions isolated worker (.NET 10), REPR-style endpoints, OpenAPI exposed, Easy Auth stub middleware, Cosmos client stub (unused until Phase 3).
+- Azure Functions isolated worker (.NET 10), REPR-style endpoints, OpenAPI exposed, Easy Auth stub middleware. Cosmos persistence is provided by `backends/data`.
+
+### Skeleton API
+
+- `api/` retains the Phase 1 FastAPI health/ready skeleton used by the
+  Container Apps deployment scaffold. The .NET domain/data projects and Azure
+  Functions BFF are the Phase 2/3 application stack; see the topic READMEs for
+  their run instructions.
 
 ### Backend
 

@@ -57,7 +57,7 @@ inputs.global.environment == 'prod' ? true : null`. Purge protection on the dev
   `listKeys(monitorWorkspaceId, monitorApiVersion).primarySharedKey`. That is why
   `monitor.bicep` outputs both the id and the api version.
 - **App Configuration grants no role this phase.** See `_brief.md` § 1 — the
-  consumer arrives in Phase 5.
+  consumer arrives in Phase 7.
 
 ## Verify
 

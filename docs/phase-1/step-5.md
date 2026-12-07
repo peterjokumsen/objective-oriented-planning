@@ -1,7 +1,7 @@
 # Phase 1 · Step 5 — Skeleton API
 
-Two routes, nothing else. No Cosmos client, no config module, no domain types —
-those are Phase 2.
+Two routes, nothing else. No Cosmos client or domain types belong in this
+skeleton; see [`PLAN.md`](../../docs/PLAN.md) for the phase roadmap.
 
 ## `api/main.py`
 
