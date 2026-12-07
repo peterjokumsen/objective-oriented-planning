@@ -90,6 +90,8 @@ jobs:
           # Bump deliberately; keep in step with the bicep version installed by
           # the local `az bicep` used in the bicep-format pre-commit hook.
           BICEP_VERSION: v0.48.1
+          # Must be updated together with BICEP_VERSION.
+          BICEP_SHA256: b09ec25a9d376c1f8e33ede6ed22b587f915ad68488d5db77a6f9541748c7f6e
         run: |
           set -euo pipefail
           echo "Using bicep $BICEP_VERSION"
@@ -98,6 +100,7 @@ jobs:
           mkdir -p ~/.local/bin
           curl -fsSL -o ~/.local/bin/bicep \
             "https://github.com/Azure/bicep/releases/download/$BICEP_VERSION/bicep-linux-x64"
+          echo "$BICEP_SHA256  $HOME/.local/bin/bicep" | sha256sum -c -
           chmod +x ~/.local/bin/bicep
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           bicep --version
